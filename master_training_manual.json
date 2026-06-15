@@ -1,0 +1,6 @@
+# Master Binary Options Training Manual
+# This file is used to train the AI on the best trading strategies.
+# Compiled from SMC, Price Action, and HFT research.
+
+{ "strategy": "SMC", "rules": ["Liquidity Sweep", "MSS", "FVG Entry"] }
+{ "strategy": "SR_Flip", "rules": ["Clean Break", "Retest", "Rejection Candle"] }

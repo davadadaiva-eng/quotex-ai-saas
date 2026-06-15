@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quotex AI SaaS - Advisor</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-gray-900 text-white font-sans">
+    <nav class="p-6 border-b border-gray-800 flex justify-between items-center bg-gray-900 sticky top-0 z-50">
+        <h1 class="text-2xl font-bold text-blue-500 tracking-tight">QuotexAI <span class="text-white font-light text-sm bg-blue-600 px-2 py-1 rounded ml-2">MASTER VERSION</span></h1>
+        <div class="flex items-center space-x-6">
+            <div class="text-xs text-gray-400 uppercase tracking-widest">Training Sync: <span class="text-green-400">100%</span></div>
+            <span id="status" class="text-green-500 flex items-center"><span class="animate-ping absolute inline-flex h-2 w-2 rounded-full bg-green-400 opacity-75 mr-2"></span> ● Live Market</span>
+        </div>
+    </nav>
+
+    <main class="p-8 max-w-7xl mx-auto">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+            <!-- Sidebar / Settings -->
+            <div class="lg:col-span-1 space-y-6">
+                <div class="bg-gray-800 p-6 rounded-2xl shadow-2xl border border-gray-700">
+                    <h2 class="text-xl font-semibold mb-6 text-white border-b border-gray-700 pb-2">Analysis Panel</h2>
+                    <div class="space-y-4">
+                        <div class="bg-blue-900/30 p-4 rounded-xl border border-blue-500/30 mb-4">
+                            <p class="text-xs text-blue-300 font-bold uppercase mb-2 text-center">Vision Mode Active</p>
+                            <label class="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-blue-500/50 rounded-lg cursor-pointer bg-gray-900 hover:bg-gray-800 transition-colors">
+                                <div class="flex flex-col items-center justify-center pt-5 pb-6">
+                                    <span class="text-3xl mb-2">📸</span>
+                                    <p class="text-xs text-gray-400">Upload Market Screenshot</p>
+                                </div>
+                                <input id="image-upload" type="file" class="hidden" accept="image/*" onchange="previewImage(event)"/>
+                            </label>
+                        </div>
+                        <div id="image-preview-container" class="hidden mb-4">
+                            <img id="image-preview" src="#" alt="Preview" class="rounded-lg border border-gray-700 w-full h-auto shadow-lg"/>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-gray-400 uppercase mb-1">Backup: Manual Symbol</label>
+                            <input id="symbol" type="text" value="EURUSD=X" class="w-full bg-gray-900 border border-gray-700 rounded-lg p-3 text-white focus:ring-2 focus:ring-blue-500 outline-none">
+                        </div>
+                        <button onclick="runAnalysis()" class="w-full bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-500 hover:to-blue-600 text-white font-bold py-4 rounded-lg shadow-lg transform active:scale-95 transition-all duration-150 mt-4 flex items-center justify-center">
+                            <span id="btn-text">ANALYZE IMAGE & MARKET</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-blue-900/20 p-4 rounded-xl border border-blue-500/30">
+                    <p class="text-xs text-blue-300 font-medium uppercase mb-2">Master Training Active</p>
+                    <p class="text-xs text-gray-400 leading-relaxed">The AI is currently analyzing for <strong>SMC Liquidity Sweeps</strong> and <strong>S/R Flips</strong> based on the Master Training Manual.</p>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="lg:col-span-3 space-y-6">
+                <!-- Summary Cards -->
+                <div id="summary" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="bg-gray-800 p-5 rounded-2xl border border-gray-700">
+                        <p class="text-xs font-medium text-gray-400 uppercase mb-1">Price</p>
+                        <h3 id="price" class="text-3xl font-mono font-bold text-white">--</h3>
+                    </div>
+                    <div class="bg-gray-800 p-5 rounded-2xl border border-gray-700">
+                        <p class="text-xs font-medium text-gray-400 uppercase mb-1">Market Trend (200 EMA)</p>
+                        <h3 id="trend" class="text-xl font-bold text-blue-400">--</h3>
+                    </div>
+                    <div class="bg-gray-800 p-5 rounded-2xl border border-gray-700">
+                        <p class="text-xs font-medium text-gray-400 uppercase mb-1">RSI (14)</p>
+                        <h3 id="rsi" class="text-xl font-bold">--</h3>
+                    </div>
+                </div>
+
+                <!-- AI Output -->
+                <div class="bg-gray-800 rounded-2xl shadow-2xl border border-gray-700 overflow-hidden">
+                    <div class="bg-gray-700/50 px-6 py-3 border-b border-gray-600 flex justify-between items-center">
+                        <h2 class="text-sm font-bold uppercase tracking-widest text-gray-300 flex items-center">
+                            <span class="mr-2">⚡</span> Master Advisory Engine
+                        </h2>
+                        <span id="load-status" class="text-[10px] bg-blue-500 px-2 py-0.5 rounded-full text-white font-bold hidden uppercase">Analyzing...</span>
+                    </div>
+                    <div id="ai-output" class="p-8 text-gray-300 leading-relaxed space-y-4 whitespace-pre-wrap font-serif text-lg">
+                        <div class="text-center py-10">
+                            <span class="text-5xl mb-4 block">🕯️</span>
+                            <p class="text-gray-500 italic">Configure asset and timeframe to generate your Master Trading Signal.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        function previewImage(event) {
+            const reader = new FileReader();
+            reader.onload = function(){
+                const output = document.getElementById('image-preview');
+                output.src = reader.result;
+                document.getElementById('image-preview-container').classList.remove('hidden');
+            };
+            reader.readAsDataURL(event.target.files[0]);
+        }
+
+        async function runAnalysis() {
+            const output = document.getElementById('ai-output');
+            const fileInput = document.getElementById('image-upload');
+            const symbol = document.getElementById('symbol').value;
+            const btnText = document.getElementById('btn-text');
+            const loadStatus = document.getElementById('load-status');
+            
+            output.innerHTML = `<div class="flex flex-col items-center justify-center py-10">
+                <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mb-4"></div>
+                <p class="text-blue-400 font-mono animate-pulse uppercase tracking-widest">Master Vision Processing...</p>
+            </div>`;
+            
+            btnText.innerText = "ANALYZING...";
+            loadStatus.classList.remove('hidden');
+            
+            try {
+                let data;
+                if (fileInput.files.length > 0) {
+                    // Vision Mode
+                    const formData = new FormData();
+                    formData.append('file', fileInput.files[0]);
+                    
+                    const response = await fetch(`/api/analyze-image`, {
+                        method: 'POST',
+                        body: formData
+                    });
+                    data = await response.json();
+                } else {
+                    // Data Mode
+                    const response = await fetch(`/api/analyze?symbol=${symbol}`);
+                    data = await response.json();
+                }
+                
+                if (data.error) {
+                    output.innerHTML = `<div class="bg-red-500/10 border border-red-500/50 p-6 rounded-xl text-red-400">
+                        <strong>Error:</strong> ${data.error}
+                    </div>`;
+                    return;
+                }
+                
+                if (data.summary) {
+                    document.getElementById('price').innerText = data.summary.current_price.toFixed(5);
+                    document.getElementById('trend').innerText = data.summary.trend_200;
+                }
+
+                // Format the AI response for better reading
+                output.innerHTML = data.analysis.replace(/\n/g, '<br>').replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+                
+            } catch (err) {
+                output.innerHTML = `<div class="bg-red-500/10 border border-red-500/50 p-6 rounded-xl text-red-400 text-center">
+                    <p class="font-bold">CONNECTION FAILED</p>
+                    <p class="text-sm">Please ensure the backend is running and you are connected to the internet.</p>
+                </div>`;
+            } finally {
+                btnText.innerText = "ANALYZE IMAGE & MARKET";
+                loadStatus.classList.add('hidden');
+            }
+        }
+    </script>
+
+    <script>
+        async function runAnalysis() {
+            const output = document.getElementById('ai-output');
+            const symbol = document.getElementById('symbol').value;
+            const timeframe = document.getElementById('timeframe').value;
+            
+            output.innerHTML = "Analysing Market Structure... ⚡";
+            
+            try {
+                const response = await fetch(`/api/analyze?symbol=${symbol}&timeframe=${timeframe}`);
+                const data = await response.json();
+                
+                if (data.error) {
+                    output.innerHTML = `<span class="text-red-500">Error: ${data.error}</span>`;
+                    return;
+                }
+                
+                document.getElementById('price').innerText = data.summary.current_price.toFixed(5);
+                document.getElementById('trend').innerText = data.summary.trend;
+                output.innerText = data.analysis;
+                
+            } catch (err) {
+                output.innerHTML = `<span class="text-red-500">Connection Failed</span>`;
+            }
+        }
+    </script>
+</body>
+</html>

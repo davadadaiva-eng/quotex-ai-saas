@@ -1,0 +1,8 @@
+yfinance
+pandas
+ta
+newsapi-python
+google-generativeai
+python-dotenv
+fastapi
+uvicorn
